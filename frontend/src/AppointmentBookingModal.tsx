@@ -195,7 +195,7 @@ interface AppointmentBookingModalProps {
   company: string;
 }
 
-const API_BASE_URL = "https://leadspilotai.onrender.com";
+const API_BASE_URL = "https://leadspilotai-backend-production.up.railway.app";
 
 const AppointmentBookingModal: React.FC<AppointmentBookingModalProps> = ({
   onClose,

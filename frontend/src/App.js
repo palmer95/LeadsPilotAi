@@ -4,7 +4,7 @@ import axios from "axios";
 import AppointmentBookingModal from "./AppointmentBookingModal";
 import "./App.css";
 
-const API_BASE_URL = "https://leadspilotai.onrender.com";
+const API_BASE_URL = "https://leadspilotai-backend-production.up.railway.app";
 
 export default function App({ company, configUrl }) {
   const [config, setConfig] = useState(null);
