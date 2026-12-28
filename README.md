@@ -63,7 +63,7 @@ LeadsPilotAI is a fully branded, AI-powered chatbot that installs on any website
 - **Backend**: Flask + LangChain + OpenAI
 - **Vectorstore**: FAISS
 - **Styling**: Custom CSS per client
-- **Hosting**: Vercel (frontend) + Render (backend)
+- **Hosting**: Vercel (frontend) + Railway (backend)
 
 ---
 

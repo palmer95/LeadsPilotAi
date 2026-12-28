@@ -16,7 +16,7 @@ Multi-tenant AI sales chatbot SaaS. Clients get a `<script>` tag that embeds a b
 - **Backend**: Python/Flask, LangChain, OpenAI (GPT + embeddings), FAISS, MongoDB Atlas
 - **Frontend widget**: React, bundled with Parcel via `npm run build:widget` in `frontend/`
 - **Auth**: JWT for admin dashboard, API key for onboarding endpoint
-- **Hosting**: Render (backend API) — considering migration to Railway this week
+- **Hosting**: Railway (backend API at `https://leadspilotai-backend-production.up.railway.app`)
 
 ## Key Commands
 - Rebuild widget after frontend changes: `cd frontend && npm run build:widget`
@@ -34,14 +34,14 @@ Multi-tenant AI sales chatbot SaaS. Clients get a `<script>` tag that embeds a b
 
 ## Rebuild & Deploy Flow
 1. Edit frontend → `npm run build:widget` → push `leadspilotai-site`
-2. Edit backend → push `product` → Render auto-deploys
+2. Edit backend → push `product` → deploy the backend on Railway
 
 ---
 
 ## Pending Upgrades (prioritized)
 
 ### High Priority
-- [ ] **Migrate backend to Railway** — Render removed Starter plan, now on Pro ($25/mo). Railway is cheaper and has better logs. Do this week.
+- [x] **Migrate backend to Railway** — Done. Backend runs on Railway; Render is retired.
 - [ ] **Fix in-memory session state** — `_session_memory` in `core.py` is a plain dict. Lost on restart, broken across gunicorn workers. Replace with MongoDB-backed session storage.
 - [x] **Consolidate MongoClient instances** — Done. All modules now import collections from `core.py`. `mongo_db.py` is a dead file (nothing imports it) and can be deleted.
 - [ ] **Add rate limiting to `/api/chat`** — No protection against spam/abuse driving up OpenAI costs. Add Flask-Limiter.
@@ -61,7 +61,7 @@ Multi-tenant AI sales chatbot SaaS. Clients get a `<script>` tag that embeds a b
 ## Admin Portal — Missing Features
 
 ### High Priority
-- [ ] **Clyde cache invalidation on training save** — When admin adds/deletes training data, the priority vectorstore cache on Render doesn't update until server restart. Clients will add an answer and Clyde still won't know it. Fix: clear `{slug}_priority_vs` from `_vectorstore_cache` in `training_routes.py` on every write and delete.
+- [ ] **Clyde cache invalidation on training save** — When admin adds/deletes training data, the priority vectorstore cache on the backend doesn't update until server restart. Clients will add an answer and Clyde still won't know it. Fix: clear `{slug}_priority_vs` from `_vectorstore_cache` in `training_routes.py` on every write and delete.
 - [x] **Embed code snippet in admin portal** — Done. Bottom of admin dashboard shows their ready-to-copy `<script>` tag with a copy button. Pulled from JWT via verify-token endpoint.
 - [ ] **New client onboarding checklist** — After setup, clients land on the dashboard with no guidance. Add a simple checklist: connect calendar → add training data → copy embed code → go live. Dramatically reduces confusion.
 
