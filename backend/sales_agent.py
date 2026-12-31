@@ -402,6 +402,10 @@ def _continue_engaged(user_input: str, config: dict, state: dict) -> tuple[dict,
     # "Pro sounds good" answers "does one of these sound good?"; "is Pro monthly?" does not.
     if find_packages(user_input, config) and pkg and not is_question(user_input) and "?" not in user_input:
         return start_sales_flow(config, state, user_input)
+    # Asked again, prices still come from the client's settings, never from the AI,
+    # whose stored website text can be out of date.
+    if is_pricing_inquiry(user_input):
+        return handle_pricing_inquiry(config, state)
     return {"response": INFORMATIONAL}, state
 
 

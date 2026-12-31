@@ -95,3 +95,13 @@ def test_both_database_and_email_down_keeps_the_answers(client, monkeypatch):
     r = h.say(client, "harbor-app", "try again").get_json()
     assert r["response"].startswith("Thanks!")
     assert h.core.leads_collection.find_one()["email"] == "avery@example.com"
+
+
+def test_asking_the_price_again_never_uses_the_ai(client):
+    """The AI's stored website text can hold old prices, so repeats use the client's settings."""
+    for text in ["What are your prices?", "Do you have a Facebook page?", "What are your prices?", "how much is it?"]:
+        reply = h.say(client, "harbor-app", text).get_json()["response"]
+        if "Facebook" in text:
+            assert "[AI ANSWER]" in reply
+        else:
+            assert "$199" in reply and "$399" in reply and "[AI ANSWER]" not in reply

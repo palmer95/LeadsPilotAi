@@ -20,7 +20,7 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "build:widget": "parcel build chatbot.jsx --no-content-hash --dist-dir ../../leadspilotai-site/public"
+    "build:widget": "parcel build chatbot.jsx --no-cache --no-content-hash --dist-dir ../../leadspilotai-site/public"
   },
   "eslintConfig": {
     "extends": [

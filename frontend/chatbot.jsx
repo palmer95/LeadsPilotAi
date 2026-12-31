@@ -10,9 +10,12 @@ const style = document.createElement("style");
 style.textContent = chatCss + "\n" + appCss;
 document.head.appendChild(style);
 
+// Read this while the script itself is running. By the time DOMContentLoaded fires,
+// currentScript is null and every client would get the default company's bot.
+const company =
+  document.currentScript?.getAttribute("data-company") || "leadspilotai";
+
 function mountWidget() {
-  const script = document.currentScript;
-  const company = script?.getAttribute("data-company") || "leadspilotai";
 
   // --- THE FIX IS HERE ---
   // We are hardcoding the URL to YOUR site, so it always knows where to look.
