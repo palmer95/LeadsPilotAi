@@ -99,3 +99,33 @@ def test_offered_slots_are_open_future_and_not_busy(client):
     times = [parser.isoparse(s).strftime("%H:%M") for s in day]
     assert times[0] == "09:00" and times[-1] == "16:30"
     assert "10:00" not in times and "10:30" not in times and "11:00" in times
+
+
+def _expire_google_sign_in(monkeypatch):
+    from google.auth.exceptions import RefreshError
+
+    def refuse(*a, **k):
+        raise RefreshError("invalid_grant: Bad Request")
+    monkeypatch.setattr(h.FakeCalendar, "query", lambda self, body: h._Call(refuse))
+    monkeypatch.setattr(h.admin_calendar.Credentials, "refresh", refuse)
+
+
+def test_expired_google_sign_in_is_not_shown_as_a_full_calendar(client, monkeypatch):
+    """404 makes the widget take the visitor's details in chat."""
+    _expire_google_sign_in(monkeypatch)
+    r = client.get("/api/admin/calendar/week", query_string={"company": CO, "currentTime": SLOT.isoformat()})
+    assert r.status_code == 404
+
+
+def test_expired_google_sign_in_offers_reconnect_in_admin(client, monkeypatch):
+    import os
+    import jwt
+    token = jwt.encode({"admin_client_slug": CO}, os.environ["FLASK_SECRET_KEY"], algorithm="HS256")
+
+    def connected():
+        r = client.get("/api/admin/calendar/", headers={"Authorization": f"Bearer {token}"})
+        return r.get_json()["connected"]
+    monkeypatch.setattr(h.admin_calendar.Credentials, "refresh", lambda *a: None)
+    assert connected()
+    _expire_google_sign_in(monkeypatch)
+    assert not connected()

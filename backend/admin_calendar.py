@@ -3,6 +3,7 @@ from zoneinfo import ZoneInfo
 from flask import Blueprint, make_response, redirect, request, jsonify, current_app as app
 import os
 from google_auth_oauthlib.flow import Flow
+from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
@@ -371,6 +372,11 @@ def get_week_calendar():
                 "timeZone": str(tz_local)
             }).execute()
             busy_slots = freebusy_result["calendars"]["primary"].get("busy", [])
+        except RefreshError as e:
+            # Google no longer accepts the saved sign-in. Say so, instead of showing a
+            # calendar with no open times: the widget then takes the visitor's details in chat.
+            logger.error(f"CALENDAR SIGN-IN EXPIRED for {company}, reconnect it in the admin page: {e}")
+            return jsonify({"error": "Calendar not connected"}), 404
         except Exception as e:
             logger.error(f"Error fetching free/busy for {company} on {day_to_check}: {e}")
             continue
@@ -633,5 +639,21 @@ def calendar_details():
         logger.error(f"Client not found for slug: {client_slug}")
         return create_response({"error": "Client not found"}, 404)
 
-    connected = bool(client.get("calendar_tokens"))
-    return create_response({"connected": connected})
+    return create_response({"connected": _calendar_works(client)})
+
+
+def _calendar_works(client) -> bool:
+    """False when Google refuses the saved sign-in, so the admin page offers to reconnect."""
+    tokens = client.get("calendar_tokens")
+    if not tokens:
+        return False
+    creds = Credentials(**{k: tokens[k] for k in (
+        "token", "refresh_token", "token_uri", "client_id", "client_secret", "scopes")})
+    try:
+        creds.refresh(Request())
+    except RefreshError as e:
+        logger.error(f"CALENDAR SIGN-IN EXPIRED for {client.get('slug')}: {e}")
+        return False
+    except Exception as e:
+        logger.warning(f"Could not check the calendar for {client.get('slug')}: {e}")
+    return True
