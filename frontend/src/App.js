@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import AppointmentBookingModal from "./AppointmentBookingModal";
+import { isBookingRequest } from "./bookingIntent";
 import "./App.css";
 
 const API_BASE_URL = "https://leadspilotai-backend-production.up.railway.app";
@@ -47,6 +48,8 @@ export default function App({ company, configUrl }) {
   const [loading, setLoading] = useState(false);
   const [showBookingModal, setShowBookingModal] = useState(false);
   const chatBoxRef = useRef(null);
+  // True while the backend is part-way through collecting a lead's details.
+  const collectingLeadRef = useRef(false);
   const sessionIdRef = useRef(
     `${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
@@ -80,18 +83,15 @@ export default function App({ company, configUrl }) {
   }, [messages]);
 
   // Core send logic
-  const sendMessage = async (msg) => {
+  const sendMessage = async (msg, { skipCalendar = false } = {}) => {
     if (!msg.trim() || !config || !consent) return;
     setMessages((m) => [...m, { user: msg, bot: "…" }]);
     setLoading(true);
 
     try {
-      // Check for booking command (case-insensitive, broader match)
-      if (
-        msg.toLowerCase().includes("book") ||
-        msg.toLowerCase().includes("schedule") ||
-        msg.toLowerCase().includes("appointment")
-      ) {
+      // Open the calendar, unless this is an answer to one of Clyde's questions
+      // (e.g. "schedule it for Friday").
+      if (!skipCalendar && !collectingLeadRef.current && isBookingRequest(msg)) {
         setShowBookingModal(true);
         setMessages((m) => {
           const last = m[m.length - 1];
@@ -109,6 +109,7 @@ export default function App({ company, configUrl }) {
         session_id: sessionIdRef.current,
         consent,
       });
+      collectingLeadRef.current = Boolean(res.data.collecting_lead);
       setMessages((m) => {
         const last = m[m.length - 1];
         last.bot = res.data.response;
@@ -118,7 +119,8 @@ export default function App({ company, configUrl }) {
       console.error("Chat error:", err);
       setMessages((m) => {
         const last = m[m.length - 1];
-        last.bot = "Something went wrong!";
+        // Set when the visitor is sending messages too quickly.
+        last.bot = err.response?.data?.response || "Something went wrong!";
         return [...m.slice(0, -1), last];
       });
     } finally {
@@ -148,6 +150,7 @@ export default function App({ company, configUrl }) {
     setMessages([]);
     setQuery("");
     setShowBookingModal(false);
+    collectingLeadRef.current = false;
     try {
       await axios.post(`${API_BASE_URL}/api/reset`, {
         session_id: sessionIdRef.current,
@@ -172,6 +175,10 @@ export default function App({ company, configUrl }) {
   // Modal close
   const handleModalClose = (status) => {
     setShowBookingModal(false);
+    if (status === "unavailable") {
+      // No calendar to show, so take the visitor's details in the chat instead.
+      sendMessage("I'd like to book", { skipCalendar: true });
+    }
     if (status === "success") {
       setMessages((m) => [
         ...m,

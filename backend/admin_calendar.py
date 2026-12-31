@@ -1,3 +1,4 @@
+from functools import wraps
 from zoneinfo import ZoneInfo
 from flask import Blueprint, make_response, redirect, request, jsonify, current_app as app
 import os
@@ -30,7 +31,9 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-from core import admin_users_collection, clients_collection
+from core import admin_users_collection, clients_collection, leads_collection
+from rate_limit import limiter, BOOKING_RATE_LIMIT
+from sales_agent import find_email, send_lead_email
 
 bp = Blueprint('calendar', __name__, url_prefix='/api/admin/calendar')
 
@@ -394,7 +397,67 @@ def get_week_calendar():
             
     return jsonify({"calendar": all_available_slots, "startDate": requested_week_start.date().isoformat()})
 
+def record_booking_lead(view):
+    """Keep the visitor's details as a lead whether or not the calendar worked.
+
+    Wraps book_appointment so its calendar code can stay exactly as it is.
+    """
+    @wraps(view)
+    def wrapper():
+        if request.method == "OPTIONS":
+            return view()
+        try:
+            response = view()
+        except Exception as e:
+            logger.error(f"Booking crashed: {e}")
+            response = create_response({"error": "Failed to book appointment"}, 500)
+        # 400: details unusable. 409: slot taken, the visitor is picking another time.
+        if response.status_code not in (400, 409):
+            try:
+                _save_booking_lead(request.get_json(silent=True) or {}, booked=response.status_code == 200)
+            except Exception as e:
+                logger.error(f"BOOKING LEAD NOT SAVED: {e}")
+        return response
+    return wrapper
+
+
+def _save_booking_lead(data, booked):
+    company, email = data["company"], find_email(data["email"])
+    if not clients_collection.find_one({"slug": company}, {"_id": 1}):
+        return  # not one of our clients
+    lead = {
+        "company_slug": company,
+        "name": data["name"],
+        "phone": str(data.get("phone") or ""),
+        "email": email,
+        "interested_package": "Phone call",
+        "qualifying_answers": [{"question": "Notes", "answer": str(data.get("notes") or "")}],
+        "appointment_time": data["slot"],
+        "booking_status": "booked" if booked else "failed",
+        "needs_review": not booked,
+        "source": "calendar",
+        "created_at": datetime.now(timezone.utc).replace(tzinfo=None),
+    }
+    # A visitor retrying after a failure updates the same lead instead of adding more.
+    result = leads_collection.update_one(
+        {"company_slug": company, "email": email, "booking_status": "failed"},
+        {"$set": lead}, upsert=True,
+    )
+    if not booked and result.upserted_id:
+        # Google sends the invite for a real booking. Nothing would tell the team about this one.
+        config = get_config(company)
+        send_lead_email(
+            company_name=config["business_name"],
+            interested_package="Phone call",
+            initial_message="Tried to book a call but the calendar failed. Please contact them.",
+            full_qa="\n".join(f"{k}: {lead[k]}" for k in ("name", "phone", "email", "appointment_time")),
+            to_email=config.get("team_email", ""),
+        )
+
+
 @bp.route("/book", methods=["POST", "OPTIONS"])
+@limiter.limit(BOOKING_RATE_LIMIT, methods=["POST"])
+@record_booking_lead
 def book_appointment():
     if request.method == 'OPTIONS':
         response = make_response()
@@ -406,16 +469,38 @@ def book_appointment():
 
    
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
     slot = data.get("slot")
     name = data.get("name")
     email = data.get("email")
     notes = data.get("notes", "")
     company = data.get("company")
 
-    if not slot or not name or not email or not company:
+    if not all(isinstance(v, str) and v.strip() for v in (slot, name, email, company)):
         return create_response({"error": "Missing or invalid fields"}, 400)
-    
+    if find_email(email) != email.strip():
+        return create_response({"error": "Please enter a valid email address"}, 400)
+    email = email.strip()
+
+    # The calendar block below reads the clock time of the slot as Pacific time. Convert
+    # first, so a slot offered in another time zone is booked at the right moment.
+    try:
+        slot_time = parser.isoparse(slot)
+    except ValueError:
+        return create_response({"error": "Missing or invalid fields"}, 400)
+    if slot_time.tzinfo is None:
+        slot_time = slot_time.replace(tzinfo=ZoneInfo("America/Los_Angeles"))
+    slot_time = slot_time.astimezone(ZoneInfo("America/Los_Angeles"))
+    if slot_time <= datetime.now(timezone.utc):
+        return create_response({"error": "That time has already passed"}, 400)
+    slot = slot_time.isoformat()
+
+    phone = data.get("phone")
+    if phone:
+        notes = f"{notes}\nPhone: {phone}".strip()
+
     client_slug = company
 
 

@@ -29,8 +29,13 @@ Multi-tenant AI sales chatbot SaaS. Clients get a `<script>` tag that embeds a b
 - Client config JSON lives at `leadspilotai.com/client-configs/{slug}.json`
 - FAISS vectorstores committed to git at `backend/vectorstores/{slug}_vectorstore/`
 - Custom training data stored in MongoDB `custom_training` collection
-- In-memory session state (`_session_memory` in `core.py`) — lost on restart, breaks with multiple gunicorn workers
+- Visitor sessions live in the MongoDB `chat_sessions` collection via `session_store.py`; they expire 24 hours after the last message
+- `/api/chat` and calendar booking are rate limited per visitor (`rate_limit.py`; `CHAT_RATE_LIMIT`, `BOOKING_RATE_LIMIT`)
+- Chat model is set in `core.py` (`OPENAI_CHAT_MODEL` overrides it). OpenAI switches off gpt-4o-mini, gpt-4o and gpt-4.1 on 2027-01-14
 - All shared DB/LLM objects should come from `core.py` (some modules still create their own MongoClient — technical debt)
+
+## Tests
+See `tests/README.md`. Run them before pushing; they never touch live services. `tests/compare_models.py --run` makes paid AI calls.
 
 ## Rebuild & Deploy Flow
 1. Edit frontend → `npm run build:widget` → push `leadspilotai-site`
@@ -42,14 +47,14 @@ Multi-tenant AI sales chatbot SaaS. Clients get a `<script>` tag that embeds a b
 
 ### High Priority
 - [x] **Migrate backend to Railway** — Done. Backend runs on Railway; Render is retired.
-- [ ] **Fix in-memory session state** — `_session_memory` in `core.py` is a plain dict. Lost on restart, broken across gunicorn workers. Replace with MongoDB-backed session storage.
+- [x] **Fix in-memory session state** — Done. Sessions are stored in MongoDB (`session_store.py`).
 - [x] **Consolidate MongoClient instances** — Done. All modules now import collections from `core.py`. `mongo_db.py` is a dead file (nothing imports it) and can be deleted.
-- [ ] **Add rate limiting to `/api/chat`** — No protection against spam/abuse driving up OpenAI costs. Add Flask-Limiter.
+- [x] **Add rate limiting to `/api/chat`** — Done with Flask-Limiter (`rate_limit.py`).
 
 ### Medium Priority
-- [ ] **Switch LLM to Claude** — User prefers Claude. Keep OpenAI for embeddings only (FAISS already built with them). Use `langchain-anthropic` + `claude-sonnet-4-6`.
-- [ ] **Invalidate priority vectorstore cache on training data changes** — Currently cached forever in `_vectorstore_cache`. When admin adds/deletes training data, the cache is stale until restart. Clear `{slug}_priority_vs` from cache on write in `training_routes.py`.
-- [ ] **Input length validation on `/api/chat`** — No max length check on user queries. Add a guard (e.g. 2000 chars) before hitting OpenAI.
+- [ ] **Switch LLM to Claude** — User prefers Claude. Keep OpenAI for embeddings only (FAISS already built with them). Compare models first with `tests/compare_models.py`.
+- [x] **Invalidate priority vectorstore cache on training data changes** — Done. Rebuilt whenever the answers change, in every worker.
+- [x] **Input length validation on `/api/chat`** — Done (2000 characters).
 
 ### Low Priority
 - [ ] **Replace `datetime.utcnow()`** — Deprecated in Python 3.12+. Use `datetime.now(timezone.utc)` throughout.
@@ -61,7 +66,7 @@ Multi-tenant AI sales chatbot SaaS. Clients get a `<script>` tag that embeds a b
 ## Admin Portal — Missing Features
 
 ### High Priority
-- [ ] **Clyde cache invalidation on training save** — When admin adds/deletes training data, the priority vectorstore cache on the backend doesn't update until server restart. Clients will add an answer and Clyde still won't know it. Fix: clear `{slug}_priority_vs` from `_vectorstore_cache` in `training_routes.py` on every write and delete.
+- [x] **Clyde cache invalidation on training save** — Done, see above.
 - [x] **Embed code snippet in admin portal** — Done. Bottom of admin dashboard shows their ready-to-copy `<script>` tag with a copy button. Pulled from JWT via verify-token endpoint.
 - [ ] **New client onboarding checklist** — After setup, clients land on the dashboard with no guidance. Add a simple checklist: connect calendar → add training data → copy embed code → go live. Dramatically reduces confusion.
 

@@ -1,0 +1,727 @@
+[
+  {
+    "id": "Q01",
+    "area": "qualification",
+    "company": "sunrise-media",
+    "why": "Plain booking, start to finish",
+    "turns": [
+      "I want to book the Standard Package",
+      "real estate",
+      "12 Test Lane, Goleta",
+      "2100",
+      "next Tuesday",
+      "Avery Stone",
+      "805-555-0101",
+      "avery@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Avery Stone",
+        "phone": "805-555-0101",
+        "email": "avery@example.com"
+      },
+      "package": "Standard Package",
+      "answers": [
+        "real estate",
+        "12 Test Lane, Goleta",
+        "2100",
+        "next Tuesday"
+      ]
+    }
+  },
+  {
+    "id": "Q02",
+    "area": "qualification",
+    "company": "harbor-app",
+    "why": "Plain sign-up, start to finish",
+    "turns": [
+      "I want to purchase Starter",
+      "Dental office",
+      "Blake Rivers",
+      "805-555-0102",
+      "blake@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Blake Rivers",
+        "phone": "805-555-0102",
+        "email": "blake@example.com"
+      },
+      "package": "Starter",
+      "answers": [
+        "Dental office"
+      ]
+    }
+  },
+  {
+    "id": "Q03",
+    "area": "qualification",
+    "company": "harbor-app",
+    "why": "Mistyped email is caught and asked again",
+    "turns": [
+      "I want to purchase Starter",
+      "Bakery",
+      "Casey Moon",
+      "805-555-0103",
+      "casey at example",
+      "casey@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Casey Moon",
+        "phone": "805-555-0103",
+        "email": "casey@example.com"
+      },
+      "package": "Starter"
+    }
+  },
+  {
+    "id": "Q04",
+    "area": "qualification",
+    "company": "harbor-app",
+    "why": "Phone number with missing digits is asked again",
+    "turns": [
+      "I want to purchase Starter",
+      "Gym",
+      "Devon Park",
+      "555-01",
+      "805-555-0104",
+      "devon@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Devon Park",
+        "phone": "805-555-0104",
+        "email": "devon@example.com"
+      },
+      "package": "Starter"
+    }
+  },
+  {
+    "id": "Q05",
+    "area": "qualification",
+    "company": "harbor-app",
+    "why": "Contact details wrapped in a sentence are saved clean",
+    "turns": [
+      "I want to purchase Starter",
+      "Salon",
+      "My name is Emery Vale",
+      "you can reach me at 805-555-0105",
+      "it's emery@example.com thanks"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Emery Vale",
+        "phone": "805-555-0105",
+        "email": "emery@example.com"
+      },
+      "package": "Starter"
+    }
+  },
+  {
+    "id": "Q06",
+    "area": "qualification",
+    "company": "harbor-app",
+    "why": "Name, phone and email all given in one message",
+    "turns": [
+      "I want to purchase Starter",
+      "Cafe",
+      "Finley Cruz, 805-555-0106, finley@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Finley Cruz",
+        "phone": "805-555-0106",
+        "email": "finley@example.com"
+      },
+      "package": "Starter"
+    }
+  },
+  {
+    "id": "Q07",
+    "area": "qualification",
+    "company": "harbor-app",
+    "why": "A question in the middle is answered, not saved as the answer",
+    "turns": [
+      "I want to purchase Starter",
+      "Do you integrate with Zapier?",
+      "Plumbing",
+      "Gray Holt",
+      "805-555-0107",
+      "gray@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Gray Holt",
+        "phone": "805-555-0107",
+        "email": "gray@example.com"
+      },
+      "package": "Starter",
+      "answers": [
+        "Plumbing"
+      ],
+      "reply_has": {
+        "1": "[AI ANSWER]"
+      }
+    }
+  },
+  {
+    "id": "Q08",
+    "area": "qualification",
+    "company": "sunrise-media",
+    "why": "An address containing 'stop' does not cancel the booking",
+    "turns": [
+      "I want to book the Standard Package",
+      "real estate",
+      "14 Stopford Street, near the bus stop",
+      "1800",
+      "Friday",
+      "Harper Quill",
+      "805-555-0108",
+      "harper@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Harper Quill",
+        "phone": "805-555-0108",
+        "email": "harper@example.com"
+      },
+      "package": "Standard Package"
+    }
+  },
+  {
+    "id": "Q09",
+    "area": "qualification",
+    "company": "harbor-app",
+    "why": "Visitor declines the phone question and is still saved",
+    "turns": [
+      "I want to purchase Starter",
+      "Law firm",
+      "Indigo Marsh",
+      "I'd rather not share my phone",
+      "indigo@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Indigo Marsh",
+        "phone": "",
+        "email": "indigo@example.com"
+      },
+      "package": "Starter"
+    }
+  },
+  {
+    "id": "Q10",
+    "area": "qualification",
+    "company": "sunrise-media",
+    "why": "Visitor backs out",
+    "turns": [
+      "I want to book the Standard Package",
+      "never mind"
+    ],
+    "expect": {
+      "no_lead": true,
+      "reply_has": {
+        "1": "No problem"
+      }
+    }
+  },
+  {
+    "id": "Q11",
+    "area": "qualification",
+    "company": "harbor-app",
+    "why": "Visitor backs out near the end",
+    "turns": [
+      "I want to purchase Starter",
+      "Florist",
+      "Jordan Example",
+      "cancel"
+    ],
+    "expect": {
+      "no_lead": true,
+      "reply_has": {
+        "3": "No problem"
+      }
+    }
+  },
+  {
+    "id": "Q12",
+    "area": "qualification",
+    "company": "plain-co",
+    "why": "Client with no packages or questions set up yet",
+    "turns": [
+      "I want to book",
+      "Kai Lund",
+      "805-555-0112",
+      "kai@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Kai Lund",
+        "phone": "805-555-0112",
+        "email": "kai@example.com"
+      }
+    }
+  },
+  {
+    "id": "Q13",
+    "area": "qualification",
+    "company": "harbor-app",
+    "why": "International phone number is accepted",
+    "turns": [
+      "I want to purchase Starter",
+      "Vet clinic",
+      "Lane Moss",
+      "+44 20 7946 0958",
+      "lane@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Lane Moss",
+        "phone": "+44 20 7946 0958",
+        "email": "lane@example.com"
+      },
+      "package": "Starter"
+    }
+  },
+  {
+    "id": "Q14",
+    "area": "qualification",
+    "company": "harbor-app",
+    "why": "Accents and a plus sign in the email survive",
+    "turns": [
+      "I want to purchase Starter",
+      "Panadería",
+      "José Núñez",
+      "805-555-0114",
+      "jose.nunez+site@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "José Núñez",
+        "phone": "805-555-0114",
+        "email": "jose.nunez+site@example.com"
+      },
+      "package": "Starter"
+    }
+  },
+  {
+    "id": "Q15",
+    "area": "qualification",
+    "company": "harbor-app",
+    "why": "Refuses an email: saved with the phone and marked for review",
+    "turns": [
+      "I want to purchase Starter",
+      "Spa",
+      "Marlow Finch",
+      "805-555-0115",
+      "nope",
+      "still no",
+      "no email"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Marlow Finch",
+        "phone": "805-555-0115",
+        "email": ""
+      },
+      "package": "Starter",
+      "review": true
+    }
+  },
+  {
+    "id": "R01",
+    "area": "routing",
+    "company": "sunrise-media",
+    "why": "Asks for MLS, must not be saved as Standard",
+    "turns": [
+      "I want to book the MLS Package",
+      "real estate",
+      "12 Test Lane, Goleta",
+      "2100",
+      "next Tuesday",
+      "Noel Birch",
+      "805-555-0120",
+      "noel@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Noel Birch",
+        "phone": "805-555-0120",
+        "email": "noel@example.com"
+      },
+      "package": "MLS Package"
+    }
+  },
+  {
+    "id": "R02",
+    "area": "routing",
+    "company": "harbor-app",
+    "why": "Asks for Pro by name",
+    "turns": [
+      "I want to purchase Pro",
+      "Realtor",
+      "Oakley Reed",
+      "805-555-0121",
+      "oakley@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Oakley Reed",
+        "phone": "805-555-0121",
+        "email": "oakley@example.com"
+      },
+      "package": "Pro",
+      "answers": [
+        "Realtor"
+      ]
+    }
+  },
+  {
+    "id": "R03",
+    "area": "routing",
+    "company": "sunrise-media",
+    "why": "Picks from the list",
+    "turns": [
+      "I'd like a quote",
+      "the MLS one",
+      "real estate",
+      "12 Test Lane, Goleta",
+      "2100",
+      "next Tuesday",
+      "Perry Shaw",
+      "805-555-0122",
+      "perry@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Perry Shaw",
+        "phone": "805-555-0122",
+        "email": "perry@example.com"
+      },
+      "package": "MLS Package"
+    }
+  },
+  {
+    "id": "R04",
+    "area": "routing",
+    "company": "harbor-app",
+    "why": "Sees prices, then says which one",
+    "turns": [
+      "How much does it cost?",
+      "Pro sounds good",
+      "Bookshop",
+      "Quinn Tate",
+      "805-555-0123",
+      "quinn@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Quinn Tate",
+        "phone": "805-555-0123",
+        "email": "quinn@example.com"
+      },
+      "package": "Pro",
+      "reply_has": {
+        "0": "$199"
+      }
+    }
+  },
+  {
+    "id": "R05",
+    "area": "routing",
+    "company": "harbor-app",
+    "why": "Says yes to 'does one of these sound good?'",
+    "turns": [
+      "What are your prices?",
+      "yes",
+      "Starter",
+      "Bike shop",
+      "Reese Usher",
+      "805-555-0124",
+      "reese@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Reese Usher",
+        "phone": "805-555-0124",
+        "email": "reese@example.com"
+      },
+      "package": "Starter"
+    }
+  },
+  {
+    "id": "R06",
+    "area": "routing",
+    "company": "sunrise-media",
+    "why": "Books after seeing prices without naming a package",
+    "turns": [
+      "What does it cost?",
+      "I want to book",
+      "Standard",
+      "real estate",
+      "12 Test Lane, Goleta",
+      "2100",
+      "next Tuesday",
+      "Sage Voss",
+      "805-555-0125",
+      "sage@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Sage Voss",
+        "phone": "805-555-0125",
+        "email": "sage@example.com"
+      },
+      "package": "Standard Package"
+    }
+  },
+  {
+    "id": "R07",
+    "area": "routing",
+    "company": "harbor-app",
+    "why": "Undecided: asked once more, then saved as not decided",
+    "turns": [
+      "I want to subscribe",
+      "not sure yet",
+      "still deciding",
+      "Bakery",
+      "Tatum Wells",
+      "805-555-0126",
+      "tatum@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Tatum Wells",
+        "phone": "805-555-0126",
+        "email": "tatum@example.com"
+      },
+      "package": "Not decided yet",
+      "answers": [
+        "Bakery"
+      ]
+    }
+  },
+  {
+    "id": "R08",
+    "area": "routing",
+    "company": "harbor-app",
+    "why": "Asks for a comparison before choosing",
+    "turns": [
+      "I want to subscribe",
+      "What is the difference between Starter and Pro?",
+      "Pro",
+      "Bakery",
+      "Umber Yates",
+      "805-555-0127",
+      "umber@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Umber Yates",
+        "phone": "805-555-0127",
+        "email": "umber@example.com"
+      },
+      "package": "Pro",
+      "reply_has": {
+        "1": "[AI ANSWER]"
+      }
+    }
+  },
+  {
+    "id": "R09",
+    "area": "routing",
+    "company": "sunrise-media",
+    "why": "'Facebook' is not a request to book",
+    "turns": [
+      "Do you have a Facebook page?"
+    ],
+    "expect": {
+      "no_lead": true,
+      "reply_has": {
+        "0": "[AI ANSWER]"
+      }
+    }
+  },
+  {
+    "id": "R10",
+    "area": "routing",
+    "company": "harbor-app",
+    "why": "'address' is not the 'add' trigger",
+    "turns": [
+      "What is your office address?"
+    ],
+    "expect": {
+      "no_lead": true,
+      "reply_has": {
+        "0": "[AI ANSWER]"
+      }
+    }
+  },
+  {
+    "id": "R11",
+    "area": "routing",
+    "company": "sunrise-media",
+    "why": "'Costa' is not a price question",
+    "turns": [
+      "Do you serve Costa Mesa?"
+    ],
+    "expect": {
+      "no_lead": true,
+      "reply_has": {
+        "0": "[AI ANSWER]"
+      }
+    }
+  },
+  {
+    "id": "R12",
+    "area": "routing",
+    "company": "sunrise-media",
+    "why": "'How much time' is not a price question",
+    "turns": [
+      "How much time does a visit take?"
+    ],
+    "expect": {
+      "no_lead": true,
+      "reply_has": {
+        "0": "[AI ANSWER]"
+      }
+    }
+  },
+  {
+    "id": "R13",
+    "area": "routing",
+    "company": "sunrise-media",
+    "why": "Ordinary question goes to the AI",
+    "turns": [
+      "Are you open on Sundays?"
+    ],
+    "expect": {
+      "no_lead": true,
+      "reply_has": {
+        "0": "[AI ANSWER]"
+      }
+    }
+  },
+  {
+    "id": "R14",
+    "area": "routing",
+    "company": "harbor-app",
+    "why": "Politely leaves after prices",
+    "turns": [
+      "What are your prices?",
+      "ok thanks, bye"
+    ],
+    "expect": {
+      "no_lead": true,
+      "reply_lacks": {
+        "1": "Which package"
+      }
+    }
+  },
+  {
+    "id": "M01",
+    "area": "reliability",
+    "company": "sunrise-media",
+    "why": "Server restarts halfway through",
+    "turns": [
+      "I want to book the Standard Package",
+      "real estate",
+      "12 Test Lane, Goleta",
+      "2100",
+      "next Tuesday",
+      "Vesper Zane",
+      "805-555-0140",
+      "vesper@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Vesper Zane",
+        "phone": "805-555-0140",
+        "email": "vesper@example.com"
+      },
+      "package": "Standard Package",
+      "answers": [
+        "real estate",
+        "12 Test Lane, Goleta",
+        "2100",
+        "next Tuesday"
+      ]
+    },
+    "restart_before": [
+      3
+    ]
+  },
+  {
+    "id": "M02",
+    "area": "reliability",
+    "company": "harbor-app",
+    "why": "Every message lands on a different server process",
+    "turns": [
+      "I want to purchase Pro",
+      "Dentist",
+      "Wren Abbott",
+      "805-555-0141",
+      "wren@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Wren Abbott",
+        "phone": "805-555-0141",
+        "email": "wren@example.com"
+      },
+      "package": "Pro"
+    },
+    "restart_before": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "M03",
+    "area": "reliability",
+    "company": "harbor-app",
+    "why": "Email server is down: lead is still in the database",
+    "turns": [
+      "I want to purchase Starter",
+      "Dentist",
+      "Xen Barlow",
+      "805-555-0142",
+      "xen@example.com"
+    ],
+    "expect": {
+      "lead": {
+        "name": "Xen Barlow",
+        "phone": "805-555-0142",
+        "email": "xen@example.com"
+      },
+      "package": "Starter",
+      "emails": 0
+    },
+    "mail_down": true
+  },
+  {
+    "id": "M04",
+    "area": "reliability",
+    "company": "harbor-app",
+    "why": "Database is down: the team still gets the email",
+    "turns": [
+      "I want to purchase Starter",
+      "Dentist",
+      "Yael Corbin",
+      "805-555-0143",
+      "yael@example.com"
+    ],
+    "expect": {
+      "db_down_email": true,
+      "contact": {
+        "name": "Yael Corbin",
+        "phone": "805-555-0143",
+        "email": "yael@example.com"
+      }
+    },
+    "db_down": true
+  }
+]

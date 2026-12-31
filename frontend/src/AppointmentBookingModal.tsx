@@ -240,6 +240,11 @@ const AppointmentBookingModal: React.FC<AppointmentBookingModalProps> = ({
         );
         setCalendar(res.data.calendar || {});
       } catch (err) {
+        // 404: this business hasn't connected a calendar.
+        if (axios.isAxiosError(err) && err.response?.status === 404) {
+          onClose("unavailable");
+          return;
+        }
         setError("Failed to load available slots. Please try again later.");
         console.error("Calendar fetch error:", err);
       } finally {

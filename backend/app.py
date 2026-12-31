@@ -60,6 +60,10 @@ def handle_preflight(path):
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
+from rate_limit import limiter, too_many_requests
+limiter.init_app(app)
+app.register_error_handler(429, too_many_requests)
+
 
 # --- Blueprints ---
 from onboard import bp as onboard_bp
